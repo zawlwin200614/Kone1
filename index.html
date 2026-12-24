@@ -3,170 +3,245 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Kone1 Messenger</title>
+  <title>messenger</title>
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-    html, body { margin: 0; padding: 0; height: 100%; background: #e9eef5; color: #050505; }
-    .app { max-width: 480px; margin: 0 auto; min-height: 100dvh; background: #ffffff; display: flex; flex-direction: column; box-shadow: 0 0 24px rgba(0,0,0,0.08); }
+    html, body { margin: 0; padding: 0; height: 100%; background: #000000; color: #f5f5f5; }
+    .app { max-width: 480px; margin: 0 auto; min-height: 100dvh; background: #000000; display: flex; flex-direction: column; padding-bottom: 68px; }
 
-    header {
+    /* Top Header */
+    .top-bar {
       position: sticky; top: 0; z-index: 20;
-      display: flex; justify-content: space-between; align-items: center; gap: 10px;
-      padding: 12px 16px; background: #ffffff; border-bottom: 1px solid #e4e6eb;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 12px 16px 8px; background: rgba(0, 0, 0, 0.92); backdrop-filter: blur(12px);
     }
-    .brand { font-size: 21px; font-weight: 800; color: #0084ff; letter-spacing: -0.4px; }
-    .me-sub { font-size: 11px; color: #65676b; max-width: 240px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .logo { font-size: 28px; font-weight: 800; letter-spacing: -0.8px; color: #ffffff; line-height: 1; }
+    .top-actions { display: flex; gap: 10px; align-items: center; }
+    .circle-btn {
+      width: 36px; height: 36px; border-radius: 50%; border: none;
+      background: #262626; color: #ffffff; font-size: 16px; font-weight: 700;
+      display: flex; align-items: center; justify-content: center; cursor: pointer;
+    }
 
-    .tabs {
-      position: sticky; top: 60px; z-index: 15;
-      display: flex; gap: 6px; padding: 8px 12px; background: #ffffff; border-bottom: 1px solid #f0f2f5;
+    /* Search */
+    .search-wrap { padding: 6px 16px 10px; }
+    .search-box {
+      display: flex; align-items: center; gap: 8px;
+      background: #262626; border-radius: 999px; padding: 9px 14px;
     }
-    .tabs button {
-      flex: 1; padding: 9px 10px; border: none; border-radius: 999px;
-      background: #f0f2f5; color: #65676b; font-weight: 700; font-size: 13px; cursor: pointer;
+    .search-box input {
+      flex: 1; min-width: 0; border: none; background: transparent;
+      color: #ffffff; font-size: 15px; outline: none;
     }
-    .tabs button.active { background: #e7f3ff; color: #0084ff; }
+    .search-box input::placeholder { color: #a8a8a8; }
 
-    .panel { display: none; padding: 10px 12px; flex: 1; }
+    /* Stories Row */
+    .stories {
+      display: flex; gap: 14px; overflow-x: auto; padding: 4px 16px 14px;
+      scrollbar-width: none;
+    }
+    .stories::-webkit-scrollbar { display: none; }
+    .story { width: 72px; flex-shrink: 0; text-align: center; cursor: pointer; position: relative; }
+    .story-bubble {
+      width: 70px; height: 70px; border-radius: 50%;
+      background: #1c1c1e; border: 2px solid #2c2c2e;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px; font-weight: 800; color: #fff; margin: 0 auto 6px; position: relative;
+    }
+    .story-bubble.active-ring { border: 2.5px solid #0084ff; }
+    .story-plus {
+      position: absolute; right: 0; bottom: 0; width: 24px; height: 24px;
+      border-radius: 50%; background: #262626; border: 2px solid #000;
+      display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700;
+    }
+    .story-note {
+      position: absolute; top: -8px; left: 50%; transform: translateX(-50%); z-index: 2;
+      background: #262626; color: #d4d4d8; font-size: 10px; line-height: 1.15;
+      padding: 4px 7px; border-radius: 10px; white-space: nowrap; box-shadow: 0 2px 8px rgba(0,0,0,0.6);
+    }
+    .story-name { font-size: 12px; color: #d4d4d8; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    /* Panels */
+    .panel { display: none; padding: 0 8px; flex: 1; }
     .panel.active { display: block; }
 
-    .search-row { display: flex; gap: 8px; margin-bottom: 10px; }
-    .search-row input {
-      flex: 1; min-width: 0; padding: 10px 14px; border-radius: 999px;
-      border: none; background: #f0f2f5; color: #050505; font-size: 14px; outline: none;
+    .add-friend-bar { display: flex; gap: 8px; padding: 4px 8px 10px; }
+    .add-friend-bar input {
+      flex: 1; min-width: 0; background: #262626; border: none; border-radius: 999px;
+      padding: 10px 14px; color: #fff; font-size: 14px; outline: none;
     }
-    .btn {
-      border: none; border-radius: 999px; padding: 9px 14px;
-      background: #0084ff; color: #ffffff; font-weight: 700; font-size: 13px; cursor: pointer; white-space: nowrap;
+    .pill-btn {
+      border: none; border-radius: 999px; padding: 0 16px;
+      background: #0084ff; color: #fff; font-weight: 700; font-size: 13px; cursor: pointer;
     }
-    .btn.soft { background: #e4e6eb; color: #050505; }
 
-    .item {
+    .row-item {
       display: flex; align-items: center; gap: 12px;
-      padding: 9px 10px; border-radius: 12px; cursor: pointer; transition: background 0.15s;
+      padding: 8px; border-radius: 12px; cursor: pointer;
     }
-    .item:active { background: #f0f2f5; }
+    .row-item:active { background: #141414; }
     .avatar {
-      width: 48px; height: 48px; border-radius: 50%; flex-shrink: 0;
-      background: linear-gradient(135deg, #0084ff, #00c6ff);
-      color: #fff; font-weight: 800; font-size: 18px;
+      width: 56px; height: 56px; border-radius: 50%; flex-shrink: 0;
+      background: linear-gradient(135deg, #2563eb, #06b6d4);
+      color: #fff; font-weight: 800; font-size: 20px;
       display: flex; align-items: center; justify-content: center;
     }
-    .item-body { flex: 1; min-width: 0; }
-    .item-name { font-size: 15px; font-weight: 700; color: #050505; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .item-sub { font-size: 13px; color: #65676b; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-top: 2px; }
-    .empty { text-align: center; color: #65676b; font-size: 13px; padding: 28px 12px; }
+    .row-main { flex: 1; min-width: 0; }
+    .row-title { font-size: 16px; font-weight: 600; color: #ffffff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .row-sub { font-size: 13px; color: #9ca3af; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-top: 2px; }
+    .row-meta { text-align: right; flex-shrink: 0; }
+    .row-time { font-size: 12px; color: #9ca3af; }
+    .row-dot { width: 14px; height: 14px; border-radius: 50%; background: #3b82f6; margin: 5px 0 0 auto; }
+    .empty { text-align: center; color: #737373; font-size: 14px; padding: 36px 16px; }
 
-    .auth-wrap { max-width: 380px; margin: 56px auto; background: #fff; padding: 24px; border-radius: 18px; box-shadow: 0 8px 28px rgba(0,0,0,0.08); }
-    .auth-wrap h2 { margin: 0 0 6px; color: #0084ff; font-size: 24px; }
-    .auth-field { width: 100%; padding: 12px 14px; margin-bottom: 10px; border-radius: 12px; border: 1px solid #ccd0d5; font-size: 14px; outline: none; }
-    .auth-field:focus { border-color: #0084ff; }
-    .auth-actions { display: flex; gap: 8px; }
-    .auth-actions .btn { flex: 1; padding: 11px; border-radius: 12px; }
+    /* Auth */
+    .auth-card {
+      max-width: 380px; margin: 72px auto; padding: 24px;
+      background: #121214; border: 1px solid #262626; border-radius: 20px;
+    }
+    .auth-card h2 { margin: 0 0 14px; font-size: 26px; font-weight: 800; }
+    .auth-input {
+      width: 100%; padding: 12px 14px; margin-bottom: 10px; border-radius: 12px;
+      border: 1px solid #2c2c2e; background: #000; color: #fff; font-size: 15px; outline: none;
+    }
+    .auth-btns { display: flex; gap: 8px; }
+    .auth-btns button { flex: 1; padding: 12px; border-radius: 12px; border: none; font-weight: 700; cursor: pointer; }
+    .btn-primary { background: #0084ff; color: #fff; }
+    .btn-dark { background: #262626; color: #fff; }
 
-    /* Full-screen Messenger Chat Room */
-    .chat-view {
-      display: none; position: fixed; inset: 0; z-index: 50;
-      max-width: 480px; margin: 0 auto; background: #ffffff; flex-direction: column;
+    /* Bottom Nav */
+    .bottom-nav {
+      position: fixed; left: 50%; bottom: 0; transform: translateX(-50%); z-index: 30;
+      width: 100%; max-width: 480px; height: 62px;
+      display: flex; justify-content: space-around; align-items: center;
+      background: rgba(0, 0, 0, 0.96); border-top: 1px solid #1f1f23;
     }
-    .chat-view.open { display: flex; }
-    .chat-top {
-      display: flex; align-items: center; gap: 10px;
-      padding: 10px 12px; background: #ffffff; border-bottom: 1px solid #e4e6eb;
+    .nav-btn {
+      position: relative; background: none; border: none; color: #8e8e93;
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      font-size: 11px; font-weight: 600; cursor: pointer; padding: 6px 12px;
     }
-    .back-btn {
-      border: none; background: transparent; color: #0084ff;
-      font-size: 22px; font-weight: 700; padding: 4px 8px; cursor: pointer; border-radius: 999px;
+    .nav-btn.active { color: #2e89ff; }
+    .nav-icon { font-size: 20px; line-height: 1; }
+    .badge {
+      position: absolute; top: 2px; right: 10px; min-width: 18px; height: 18px;
+      border-radius: 999px; background: #ef4444; color: #fff; font-size: 11px;
+      font-weight: 700; display: flex; align-items: center; justify-content: center; padding: 0 5px;
     }
-    .chat-avatar { width: 36px; height: 36px; font-size: 14px; }
-    .chat-peer { font-weight: 700; font-size: 15px; color: #050505; }
-    .chat-peer-sub { font-size: 11px; color: #65676b; }
 
-    .messages {
-      flex: 1; overflow-y: auto; padding: 14px 12px;
-      display: flex; flex-direction: column; gap: 6px; background: #ffffff;
+    /* Full-screen Chat Room */
+    .chat-room {
+      display: none; position: fixed; inset: 0; z-index: 60;
+      max-width: 480px; margin: 0 auto; background: #000000; flex-direction: column;
     }
-    .bubble {
-      max-width: 74%; padding: 9px 13px; border-radius: 18px;
-      font-size: 14px; line-height: 1.35; word-break: break-word;
+    .chat-room.open { display: flex; }
+    .room-header {
+      display: flex; align-items: center; gap: 10px; padding: 10px 12px;
+      background: #000000; border-bottom: 1px solid #1f1f23;
     }
-    .bubble.them { background: #f0f2f5; color: #050505; align-self: flex-start; border-bottom-left-radius: 5px; }
+    .room-back { background: none; border: none; color: #0084ff; font-size: 24px; font-weight: 700; cursor: pointer; padding: 4px 8px; }
+    .room-avatar { width: 38px; height: 38px; font-size: 15px; }
+    .room-name { font-size: 15px; font-weight: 700; color: #fff; }
+    .room-sub { font-size: 11px; color: #9ca3af; }
+    .room-msgs { flex: 1; overflow-y: auto; padding: 14px 12px; display: flex; flex-direction: column; gap: 6px; }
+    .bubble { max-width: 75%; padding: 9px 14px; border-radius: 18px; font-size: 15px; line-height: 1.35; word-break: break-word; }
+    .bubble.them { background: #262626; color: #f5f5f5; align-self: flex-start; border-bottom-left-radius: 5px; }
     .bubble.me { background: #0084ff; color: #ffffff; align-self: flex-end; border-bottom-right-radius: 5px; }
-
-    .composer {
-      display: flex; align-items: center; gap: 8px;
-      padding: 8px 12px; border-top: 1px solid #e4e6eb; background: #ffffff;
-    }
-    .composer input {
-      flex: 1; min-width: 0; padding: 10px 14px; border-radius: 999px;
-      border: none; background: #f0f2f5; font-size: 14px; outline: none;
-    }
-    .icon-btn {
-      border: none; background: transparent; color: #0084ff;
-      font-weight: 700; font-size: 14px; padding: 8px 10px; cursor: pointer; border-radius: 999px;
-    }
+    .room-bar { display: flex; align-items: center; gap: 8px; padding: 8px 12px; background: #000; border-top: 1px solid #1f1f23; }
+    .room-bar input { flex: 1; min-width: 0; background: #262626; border: none; border-radius: 999px; padding: 10px 14px; color: #fff; font-size: 15px; outline: none; }
+    .room-send { background: none; border: none; color: #0084ff; font-weight: 700; font-size: 15px; cursor: pointer; padding: 6px 8px; }
 
     .toast {
-      position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
-      z-index: 100; background: #050505; color: #fff; padding: 8px 16px;
-      border-radius: 999px; font-size: 12px; display: none;
+      position: fixed; bottom: 76px; left: 50%; transform: translateX(-50%); z-index: 120;
+      background: #262626; color: #fff; padding: 8px 16px; border-radius: 999px; font-size: 12px; display: none;
     }
   </style>
 </head>
 <body>
-  <div id="authScreen" class="auth-wrap">
-    <h2>Kone1</h2>
-    <div class="item-sub" style="margin-bottom:14px;">Sign in to continue to Messenger</div>
-    <input id="emailInput" class="auth-field" type="email" placeholder="Email" autocomplete="email" />
-    <input id="passwordInput" class="auth-field" type="password" placeholder="Password" autocomplete="current-password" />
-    <div class="auth-actions">
-      <button id="loginBtn" class="btn">Log In</button>
-      <button id="registerBtn" class="btn soft">Sign Up</button>
+  <div id="authScreen" class="auth-card">
+    <h2>messenger</h2>
+    <div class="row-sub" style="margin-bottom:14px;">Sign in to Kone1</div>
+    <input id="emailInput" class="auth-input" type="email" placeholder="Email" autocomplete="email" />
+    <input id="passwordInput" class="auth-input" type="password" placeholder="Password" autocomplete="current-password" />
+    <div class="auth-btns">
+      <button id="loginBtn" class="btn-primary">Log In</button>
+      <button id="registerBtn" class="btn-dark">Sign Up</button>
     </div>
-    <div id="statusText" class="empty" style="padding:10px 0 0;"></div>
+    <div id="statusText" class="empty" style="padding:12px 0 0;"></div>
   </div>
 
   <div id="mainApp" class="app" style="display:none;">
-    <header>
-      <div style="min-width:0;">
-        <div class="brand">Chats</div>
-        <div id="meSub" class="me-sub"></div>
+    <div class="top-bar">
+      <div class="logo">messenger</div>
+      <div class="top-actions">
+        <button id="composeBtn" class="circle-btn" title="New Chat">✎</button>
+        <button id="logoutBtn" class="circle-btn" title="Sign Out">⎋</button>
       </div>
-      <button id="logoutBtn" class="btn soft">Out</button>
-    </header>
-
-    <div class="tabs">
-      <button id="tabChats" class="active">Chats</button>
-      <button id="tabFriends">People</button>
     </div>
+
+    <div class="search-wrap">
+      <div class="search-box">
+        <span style="color:#a8a8a8;">🔍</span>
+        <input id="searchInput" placeholder="Search" />
+      </div>
+    </div>
+
+    <div id="storiesRow" class="stories"></div>
 
     <section id="panelChats" class="panel active">
       <div id="chatsList"></div>
     </section>
 
-    <section id="panelFriends" class="panel">
-      <div class="search-row">
-        <input id="friendUidInput" placeholder="Add by UID or username" />
-        <button id="addFriendBtn" class="btn">Add</button>
+    <section id="panelPeople" class="panel">
+      <div class="add-friend-bar">
+        <input id="friendUidInput" placeholder="Add friend by UID or username" />
+        <button id="addFriendBtn" class="pill-btn">Add</button>
       </div>
       <div id="friendsList"></div>
     </section>
+
+    <section id="panelAlerts" class="panel">
+      <div id="meInfoCard" class="row-item" style="cursor:default;">
+        <div id="meAvatar" class="avatar">U</div>
+        <div class="row-main">
+          <div id="meEmail" class="row-title"></div>
+          <div id="meUid" class="row-sub"></div>
+        </div>
+      </div>
+      <div class="empty">No new notifications.</div>
+    </section>
+
+    <nav class="bottom-nav">
+      <button id="navChats" class="nav-btn active">
+        <span class="nav-icon">💬</span>
+        <span>Chats</span>
+      </button>
+      <button id="navPeople" class="nav-btn">
+        <span class="nav-icon">👥</span>
+        <span>People</span>
+      </button>
+      <button id="navAlerts" class="nav-btn">
+        <span class="nav-icon">🔔</span>
+        <span id="alertBadge" class="badge" style="display:none;">0</span>
+        <span>Notifications</span>
+      </button>
+    </nav>
   </div>
 
-  <div id="chatView" class="chat-view">
-    <div class="chat-top">
-      <button id="backBtn" class="back-btn">←</button>
-      <div id="chatAvatar" class="avatar chat-avatar">?</div>
+  <div id="chatRoom" class="chat-room">
+    <div class="room-header">
+      <button id="backBtn" class="room-back">←</button>
+      <div id="roomAvatar" class="avatar room-avatar">?</div>
       <div style="min-width:0;">
-        <div id="chatPeer" class="chat-peer">Chat</div>
-        <div id="chatPeerSub" class="chat-peer-sub">Active now</div>
+        <div id="roomName" class="room-name">Chat</div>
+        <div id="roomSub" class="room-sub">Active now</div>
       </div>
     </div>
-    <div id="messagesBox" class="messages"></div>
-    <div class="composer">
-      <button id="hiBtn" class="icon-btn">👋</button>
+    <div id="messagesBox" class="room-msgs"></div>
+    <div class="room-bar">
+      <button id="hiBtn" class="room-send">👋</button>
       <input id="msgInput" placeholder="Aa" />
-      <button id="sendBtn" class="icon-btn">Send</button>
+      <button id="sendBtn" class="room-send">Send</button>
     </div>
   </div>
 
@@ -203,33 +278,38 @@
     let unsubFriends = null;
     let unsubChats = null;
     let unsubMessages = null;
+    let latestChats = [];
+    let latestFriends = [];
     const profileCache = new Map();
 
     const $ = (id) => document.getElementById(id);
     const pairId = (a, b) => [a, b].sort().join("_");
-    const initialOf = (label) => (label || "?").trim().charAt(0).toUpperCase() || "?";
+    const initialOf = (s) => (s || "?").trim().charAt(0).toUpperCase() || "?";
 
     function toast(msg) {
       const el = $("toast");
       el.textContent = msg;
       el.style.display = "block";
       clearTimeout(toast._t);
-      toast._t = setTimeout(() => { el.style.display = "none"; }, 2000);
+      toast._t = setTimeout(() => { el.style.display = "none"; }, 1900);
     }
 
-    function setTab(tab) {
-      const isChats = tab === "chats";
-      $("tabChats").classList.toggle("active", isChats);
-      $("tabFriends").classList.toggle("active", !isChats);
-      $("panelChats").classList.toggle("active", isChats);
-      $("panelFriends").classList.toggle("active", !isChats);
+    function setNav(tab) {
+      $("navChats").classList.toggle("active", tab === "chats");
+      $("navPeople").classList.toggle("active", tab === "people");
+      $("navAlerts").classList.toggle("active", tab === "alerts");
+      $("panelChats").classList.toggle("active", tab === "chats");
+      $("panelPeople").classList.toggle("active", tab === "people");
+      $("panelAlerts").classList.toggle("active", tab === "alerts");
     }
 
-    $("tabChats").onclick = () => setTab("chats");
-    $("tabFriends").onclick = () => setTab("friends");
+    $("navChats").onclick = () => setNav("chats");
+    $("navPeople").onclick = () => { setNav("people"); $("friendUidInput").focus(); };
+    $("navAlerts").onclick = () => setNav("alerts");
+    $("composeBtn").onclick = () => { setNav("people"); $("friendUidInput").focus(); };
 
     $("backBtn").onclick = () => {
-      $("chatView").classList.remove("open");
+      $("chatRoom").classList.remove("open");
       activeChatId = null;
       if (unsubMessages) { unsubMessages(); unsubMessages = null; }
     };
@@ -276,6 +356,15 @@
       return clean;
     }
 
+    function formatShortTime(ts) {
+      if (!ts || !ts.toDate) return "";
+      const d = ts.toDate();
+      const diffDays = Math.floor((Date.now() - d.getTime()) / 86400000);
+      if (diffDays <= 0) return d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      if (diffDays < 7) return d.toLocaleDateString([], { weekday: "short" });
+      return d.toLocaleDateString([], { month: "short", day: "numeric" });
+    }
+
     async function openChatWith(otherUid) {
       if (!currentUser || !otherUid || otherUid === currentUser.uid) return;
       const id = pairId(currentUser.uid, otherUid);
@@ -283,11 +372,11 @@
       const label = await getUserLabel(otherUid);
 
       activeChatId = id;
-      $("chatPeer").textContent = label;
-      $("chatPeerSub").textContent = otherUid;
-      $("chatAvatar").textContent = initialOf(label);
+      $("roomName").textContent = label;
+      $("roomSub").textContent = otherUid;
+      $("roomAvatar").textContent = initialOf(label);
       $("messagesBox").innerHTML = `<div class="empty">Loading...</div>`;
-      $("chatView").classList.add("open");
+      $("chatRoom").classList.add("open");
 
       setDoc(doc(db, "friends", id), { users, updatedAt: serverTimestamp() }, { merge: true }).catch(() => {});
       setDoc(doc(db, "chats", id), { users, updatedAt: serverTimestamp() }, { merge: true }).catch(() => {});
@@ -341,66 +430,134 @@
       await openChatWith(otherUid);
     };
 
+    function renderStories(uid) {
+      const row = $("storiesRow");
+      const meName = (currentUser?.email || "You").split("@")[0];
+      row.innerHTML = "";
+
+      const create = document.createElement("div");
+      create.className = "story";
+      create.innerHTML = `
+        <div class="story-note">What's on<br/>your mind?</div>
+        <div class="story-bubble">${initialOf(meName)}<div class="story-plus">+</div></div>
+        <div class="story-name">Create story</div>
+      `;
+      row.appendChild(create);
+
+      const pool = [...new Set([...latestFriends, ...latestChats.map(c => c.otherUid).filter(Boolean)])]
+        .filter(u => u && u !== uid);
+
+      pool.forEach(async (otherUid) => {
+        const label = await getUserLabel(otherUid);
+        const el = document.createElement("div");
+        el.className = "story";
+        el.innerHTML = `
+          <div class="story-bubble active-ring">${initialOf(label)}</div>
+          <div class="story-name">${label}</div>
+        `;
+        el.onclick = () => openChatWith(otherUid);
+        row.appendChild(el);
+      });
+    }
+
+    function renderChats(uid) {
+      const q = ($("searchInput").value || "").trim().toLowerCase();
+      const box = $("chatsList");
+      box.innerHTML = "";
+      const filtered = latestChats.filter(c =>
+        !q || c.label.toLowerCase().includes(q) || (c.lastMessage || "").toLowerCase().includes(q)
+      );
+      if (!filtered.length) {
+        box.innerHTML = `<div class="empty">No chats yet</div>`;
+        return;
+      }
+      filtered.forEach((c) => {
+        const item = document.createElement("div");
+        item.className = "row-item";
+        item.innerHTML = `
+          <div class="avatar">${initialOf(c.label)}</div>
+          <div class="row-main">
+            <div class="row-title">${c.label}</div>
+            <div class="row-sub">${c.lastMessage || "Say hi"}</div>
+          </div>
+          <div class="row-meta">
+            <div class="row-time">${c.timeText}</div>
+          </div>
+        `;
+        item.onclick = () => openChatWith(c.otherUid);
+        box.appendChild(item);
+      });
+    }
+
+    function renderFriends(uid) {
+      const q = ($("searchInput").value || "").trim().toLowerCase();
+      const box = $("friendsList");
+      box.innerHTML = "";
+      const list = latestFriends.filter(u => !q || u.toLowerCase().includes(q));
+      if (!list.length) {
+        box.innerHTML = `<div class="empty">No people yet</div>`;
+        return;
+      }
+      list.forEach(async (otherUid) => {
+        const label = await getUserLabel(otherUid);
+        const item = document.createElement("div");
+        item.className = "row-item";
+        item.innerHTML = `
+          <div class="avatar">${initialOf(label)}</div>
+          <div class="row-main">
+            <div class="row-title">${label}</div>
+            <div class="row-sub">${otherUid}</div>
+          </div>
+        `;
+        item.onclick = () => openChatWith(otherUid);
+        box.appendChild(item);
+      });
+    }
+
+    $("searchInput").oninput = () => {
+      if (!currentUser) return;
+      renderChats(currentUser.uid);
+      renderFriends(currentUser.uid);
+    };
+
     function startListeners(uid) {
       if (unsubFriends) unsubFriends();
       if (unsubChats) unsubChats();
 
       const qChats = query(collection(db, "chats"), where("users", "array-contains", uid));
       unsubChats = onSnapshot(qChats, async (snap) => {
-        const box = $("chatsList");
-        box.innerHTML = "";
-        if (snap.empty) {
-          box.innerHTML = `<div class="empty">No conversations yet</div>`;
-          return;
-        }
+        const rows = [];
         for (const d of snap.docs) {
           const data = d.data();
           const users = Array.isArray(data.users) ? data.users : [];
           const otherUid = users.find((u) => u !== uid) || users[0] || d.id;
           const label = await getUserLabel(otherUid);
-          const row = document.createElement("div");
-          row.className = "item";
-          row.innerHTML = `
-            <div class="avatar">${initialOf(label)}</div>
-            <div class="item-body">
-              <div class="item-name">${label}</div>
-              <div class="item-sub">${data.lastMessage || "Say hi"}</div>
-            </div>
-          `;
-          row.onclick = () => openChatWith(otherUid);
-          box.appendChild(row);
+          rows.push({
+            id: d.id,
+            otherUid,
+            label,
+            lastMessage: data.lastMessage || "",
+            timeText: formatShortTime(data.updatedAt),
+            ts: data.updatedAt?.toMillis?.() || 0
+          });
         }
+        rows.sort((a, b) => b.ts - a.ts);
+        latestChats = rows;
+        renderChats(uid);
+        renderStories(uid);
       }, () => {});
 
       const qFriends = query(collection(db, "friends"), where("users", "array-contains", uid));
-      unsubFriends = onSnapshot(qFriends, async (snap) => {
-        const box = $("friendsList");
+      unsubFriends = onSnapshot(qFriends, (snap) => {
         const set = new Set();
         for (const d of snap.docs) {
           const users = Array.isArray(d.data().users) ? d.data().users : [];
           const otherUid = users.find((u) => u !== uid) || users[0];
           if (otherUid && otherUid !== uid) set.add(otherUid);
         }
-        box.innerHTML = "";
-        if (!set.size) {
-          box.innerHTML = `<div class="empty">No people yet</div>`;
-          return;
-        }
-        for (const otherUid of set) {
-          const label = await getUserLabel(otherUid);
-          const row = document.createElement("div");
-          row.className = "item";
-          row.innerHTML = `
-            <div class="avatar">${initialOf(label)}</div>
-            <div class="item-body">
-              <div class="item-name">${label}</div>
-              <div class="item-sub">${otherUid}</div>
-            </div>
-            <button class="btn soft">Message</button>
-          `;
-          row.onclick = () => openChatWith(otherUid);
-          box.appendChild(row);
-        }
+        latestFriends = [...set];
+        renderFriends(uid);
+        renderStories(uid);
       }, () => {});
     }
 
@@ -428,14 +585,16 @@
         if (unsubFriends) unsubFriends();
         if (unsubChats) unsubChats();
         if (unsubMessages) unsubMessages();
-        $("chatView").classList.remove("open");
+        $("chatRoom").classList.remove("open");
         $("mainApp").style.display = "none";
         $("authScreen").style.display = "block";
         return;
       }
       $("authScreen").style.display = "none";
       $("mainApp").style.display = "flex";
-      $("meSub").textContent = `${user.email || ""} · ${user.uid}`;
+      $("meEmail").textContent = user.email || "Signed in";
+      $("meUid").textContent = user.uid;
+      $("meAvatar").textContent = initialOf(user.email);
       await ensureUserDoc(user);
       startListeners(user.uid);
     });
