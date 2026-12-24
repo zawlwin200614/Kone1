@@ -1,601 +1,313 @@
-<!doctype html>
-<html lang="my">
+<!DOCTYPE html>
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Kone — Private Messenger</title>
+  <title>Kone1</title>
   <style>
-    :root {
-      --bg-1: #070d1a;
-      --bg-2: #0f1d36;
-      --panel: rgba(15, 25, 46, 0.86);
-      --panel-soft: rgba(255, 255, 255, 0.06);
-      --border: rgba(255, 255, 255, 0.12);
-      --text: #eef4ff;
-      --muted: #98a9c7;
-      --blue-1: #2481cc;
-      --blue-2: #1865b8;
-      --ok: #22c55e;
-      --danger: #ef4444;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      min-height: 100dvh;
-      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-      color: var(--text);
-      background:
-        radial-gradient(circle at 18% 18%, rgba(56, 189, 248, 0.24), transparent 42%),
-        radial-gradient(circle at 84% 78%, rgba(37, 99, 235, 0.30), transparent 45%),
-        linear-gradient(145deg, var(--bg-1), var(--bg-2));
-      overflow: hidden;
-    }
-    .hidden { display: none !important; }
-
-    .auth-wrap { min-height: 100dvh; display: grid; place-items: center; padding: 20px; }
-    .auth-card {
-      width: 100%; max-width: 390px; background: var(--panel); backdrop-filter: blur(18px);
-      border: 1px solid var(--border); border-radius: 22px; padding: 24px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
-    }
-    .auth-tabs { display: flex; gap: 8px; margin-bottom: 16px; }
-    .auth-tabs button {
-      flex: 1; padding: 10px; border-radius: 12px; border: 1px solid var(--border);
-      background: transparent; color: var(--muted); cursor: pointer; font-weight: 600;
-    }
-    .auth-tabs button.active { background: var(--blue-1); color: #fff; border-color: transparent; }
-    .field {
-      width: 100%; padding: 11px 13px; border-radius: 12px; border: 1px solid var(--border);
-      background: rgba(0, 0, 0, 0.25); color: var(--text); margin-bottom: 10px; outline: none;
-    }
-    .btn {
-      padding: 10px 14px; border-radius: 12px; border: 0; cursor: pointer;
-      font-weight: 600; color: #fff; background: linear-gradient(135deg, var(--blue-1), var(--blue-2));
-    }
-    .btn.ghost { background: var(--panel-soft); border: 1px solid var(--border); color: var(--text); }
-    .btn.ok { background: var(--ok); color: #062111; }
-    .btn.danger { background: var(--danger); }
-    .btn.sm { padding: 6px 10px; font-size: 12px; border-radius: 9px; }
-
-    .app {
-      height: 100dvh; max-width: 1240px; margin: 0 auto; display: grid;
-      grid-template-columns: 340px 1fr; background: var(--panel); backdrop-filter: blur(18px);
-      border-left: 1px solid var(--border); border-right: 1px solid var(--border);
-    }
-    .sidebar { border-right: 1px solid var(--border); display: flex; flex-direction: column; min-height: 0; }
-    .side-top { padding: 14px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 10px; }
-    .avatar {
-      width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center;
-      font-weight: 700; background: linear-gradient(135deg, #38bdf8, #1d4ed8); color: #fff; flex: none;
-    }
-    .side-add { padding: 10px 14px; border-bottom: 1px solid var(--border); display: flex; gap: 8px; }
-    .side-add input {
-      flex: 1; padding: 9px 12px; border-radius: 11px; border: 1px solid var(--border);
-      background: rgba(0, 0, 0, 0.25); color: var(--text); outline: none;
-    }
-    .sub-tabs { display: flex; gap: 6px; padding: 10px 14px 6px; }
-    .sub-tabs button {
-      flex: 1; padding: 7px 8px; border-radius: 10px; border: 1px solid var(--border);
-      background: transparent; color: var(--muted); font-size: 12px; font-weight: 600; cursor: pointer;
-    }
-    .sub-tabs button.active { background: rgba(36, 129, 204, 0.25); color: #fff; border-color: rgba(56, 189, 248, 0.5); }
-    .badge {
-      display: inline-flex; align-items: center; justify-content: center;
-      min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px;
-      background: var(--danger); color: #fff; font-size: 11px; margin-left: 5px;
-    }
-    .list { flex: 1; overflow-y: auto; padding: 8px 10px 14px; }
-    .row-card {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      padding: 10px 12px; border-radius: 14px; margin-bottom: 6px;
-      background: var(--panel-soft); border: 1px solid transparent; cursor: pointer;
-    }
-    .row-card:hover { border-color: rgba(255, 255, 255, 0.16); }
-    .row-card.active { background: rgba(36, 129, 204, 0.22); border-color: rgba(56, 189, 248, 0.45); }
-    .muted { color: var(--muted); font-size: 12px; }
-
-    .chat { display: flex; flex-direction: column; min-height: 0; }
-    .chat-head {
-      padding: 12px 16px; border-bottom: 1px solid var(--border);
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-    }
-    .messages { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
-    .msg {
-      max-width: 72%; padding: 10px 13px; border-radius: 18px;
-      background: var(--panel-soft); border: 1px solid var(--border); align-self: flex-start;
-    }
-    .msg.mine {
-      align-self: flex-end; border: 0; color: #fff;
-      background: linear-gradient(135deg, var(--blue-1), var(--blue-2));
-      box-shadow: 0 8px 22px rgba(24, 101, 184, 0.35);
-    }
-    .msg-meta { font-size: 11px; opacity: 0.85; margin-bottom: 4px; display: flex; gap: 6px; align-items: center; }
-    .sticker-bubble { font-size: 46px; line-height: 1.1; padding: 2px 4px; }
-
-    .v-player {
-      display: flex; align-items: center; gap: 8px; min-width: 195px;
-      padding: 6px 8px; border-radius: 12px; background: rgba(0, 0, 0, 0.24);
-    }
-    .v-btn {
-      width: 30px; height: 30px; border-radius: 50%; border: 0;
-      background: #fff; color: var(--blue-2); font-weight: 700; cursor: pointer; flex: none;
-    }
-    .v-bar { flex: 1; height: 4px; border-radius: 999px; background: rgba(255,255,255,0.28); overflow: hidden; }
-    .v-fill { height: 100%; width: 0%; background: #fff; }
-    .v-time { font-size: 11px; font-variant-numeric: tabular-nums; }
-
-    .sticker-bar {
-      padding: 8px 14px; border-top: 1px solid var(--border);
-      display: flex; align-items: center; gap: 8px; background: rgba(0, 0, 0, 0.16); flex-wrap: wrap;
-    }
-    .sticker-chip {
-      padding: 5px 10px; border-radius: 999px; border: 1px solid var(--border);
-      background: var(--panel-soft); color: var(--text); cursor: pointer; font-size: 13px;
-    }
-    .sticker-chip.selected { border-color: #38bdf8; background: rgba(56, 189, 248, 0.25); font-weight: 600; }
-
-    .composer { padding: 12px 14px; border-top: 1px solid var(--border); display: flex; gap: 8px; align-items: center; }
-    .composer input {
-      flex: 1; padding: 11px 14px; border-radius: 999px; border: 1px solid var(--border);
-      background: rgba(0, 0, 0, 0.25); color: var(--text); outline: none;
-    }
-
-    .toast {
-      position: fixed; top: 16px; right: 16px; z-index: 9999;
-      background: #0b172c; border: 1px solid rgba(56, 189, 248, 0.6);
-      color: #fff; padding: 12px 16px; border-radius: 14px;
-      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45); max-width: 320px;
-    }
-
-    @media (max-width: 820px) {
-      .app { grid-template-columns: 1fr; }
-      .sidebar.hide-mobile, .chat.hide-mobile { display: none; }
-    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: #0f172a; color: #f8fafc; }
+    .app { max-width: 680px; margin: 0 auto; min-height: 100vh; display: flex; flex-direction: column; }
+    header { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; background: #1e293b; border-bottom: 1px solid #334155; }
+    .tabs { display: flex; background: #1e293b; border-bottom: 1px solid #334155; }
+    .tabs button { flex: 1; padding: 12px; background: none; border: none; color: #94a3b8; font-weight: 600; cursor: pointer; }
+    .tabs button.active { color: #38bdf8; border-bottom: 2px solid #38bdf8; }
+    .panel { display: none; padding: 14px; flex: 1; }
+    .panel.active { display: block; }
+    .card { background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 12px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .muted { color: #94a3b8; font-size: 13px; }
+    button.btn { background: #0284c7; color: #fff; border: none; border-radius: 8px; padding: 8px 12px; cursor: pointer; font-weight: 600; }
+    button.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .row { display: flex; gap: 8px; margin-bottom: 10px; }
+    input { flex: 1; padding: 10px 12px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #f8fafc; }
+    .chat-box { background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 12px; height: 340px; overflow-y: auto; margin-bottom: 10px; display: flex; flex-direction: column; gap: 8px; }
+    .msg { max-width: 78%; padding: 8px 12px; border-radius: 10px; background: #334155; align-self: flex-start; word-break: break-word; }
+    .msg.me { background: #0369a1; align-self: flex-end; }
+    .auth-box { max-width: 380px; margin: 60px auto; background: #1e293b; padding: 20px; border-radius: 12px; border: 1px solid #334155; }
   </style>
 </head>
 <body>
-  <div id="toast" class="toast hidden"></div>
-
-  <div id="authView" class="auth-wrap">
-    <div class="auth-card">
-      <h2 style="margin:0 0 6px;">Kone</h2>
-      <div class="muted" style="margin-bottom:14px;">Private Messenger</div>
-      <div class="auth-tabs">
-        <button id="tabLogin" class="active" type="button">Sign In</button>
-        <button id="tabSignup" type="button">Sign Up</button>
-      </div>
-      <input id="authUsername" class="field hidden" placeholder="@username (Sign Up)" />
-      <input id="authEmail" class="field" type="email" placeholder="Email" />
-      <input id="authPass" class="field" type="password" placeholder="Password" />
-      <button id="authSubmit" class="btn" style="width:100%;" type="button">Sign In</button>
-      <div id="authErr" class="muted" style="color:#fca5a5;margin-top:10px;"></div>
+  <div id="authScreen" class="auth-box">
+    <h2 style="margin-top:0;">Kone1 Sign In</h2>
+    <div class="row"><input id="emailInput" type="email" placeholder="Email" /></div>
+    <div class="row"><input id="passwordInput" type="password" placeholder="Password" /></div>
+    <div class="row">
+      <button id="loginBtn" class="btn" style="flex:1;">Sign In</button>
+      <button id="registerBtn" class="btn" style="flex:1; background:#334155;">Sign Up</button>
     </div>
+    <div id="statusText" class="muted"></div>
   </div>
 
-  <div id="appView" class="app hidden">
-    <aside id="sidebar" class="sidebar">
-      <div class="side-top">
-        <div id="myAvatar" class="avatar">K</div>
-        <div style="min-width:0;flex:1;">
-          <div id="myName" style="font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">User</div>
-          <div id="myHandle" class="muted">@user</div>
+  <div id="mainApp" class="app" style="display:none;">
+    <header>
+      <div>
+        <div id="meLabel" style="font-weight:700;"></div>
+        <div id="meUid" class="muted"></div>
+      </div>
+      <button id="logoutBtn" class="btn" style="background:#334155;">Sign Out</button>
+    </header>
+
+    <div class="tabs">
+      <button id="tabFriends" class="active">Friends</button>
+      <button id="tabChats">Chats</button>
+    </div>
+
+    <section id="panelFriends" class="panel active">
+      <div class="row">
+        <input id="friendUidInput" placeholder="Friend UID or username" />
+        <button id="addFriendBtn" class="btn">Add</button>
+      </div>
+      <div id="friendsList"></div>
+    </section>
+
+    <section id="panelChats" class="panel">
+      <div id="chatsList"></div>
+      <div id="chatRoom" style="display:none; margin-top:12px;">
+        <div id="chatTitle" style="font-weight:700; margin-bottom:8px;"></div>
+        <div id="messagesBox" class="chat-box"></div>
+        <div class="row">
+          <input id="msgInput" placeholder="Type a message..." />
+          <button id="sendBtn" class="btn">Send</button>
+          <button id="hiBtn" class="btn" style="background:#334155;">👋 Hi</button>
         </div>
-        <button id="btnLogout" class="btn ghost sm" type="button">Out</button>
       </div>
-
-      <div class="side-add">
-        <input id="addInput" placeholder="Email သို့ @username ထည့်..." />
-        <button id="btnAddFriend" class="btn sm" type="button">Add</button>
-      </div>
-
-      <div class="sub-tabs">
-        <button id="tabChats" class="active" type="button">Chats</button>
-        <button id="tabFriends" type="button">Friends</button>
-        <button id="tabRequests" type="button">Requests <span id="reqBadge" class="badge hidden">0</span></button>
-      </div>
-
-      <div id="sideList" class="list"></div>
-    </aside>
-
-    <main id="chatPane" class="chat hide-mobile">
-      <div class="chat-head">
-        <div style="display:flex;align-items:center;gap:10px;">
-          <button id="btnBack" class="btn ghost sm" type="button">←</button>
-          <div>
-            <div id="chatTitle" style="font-weight:700;">Chat ရွေးပါ</div>
-            <div id="chatSub" class="muted">Friend နှိပ်ပြီး နှုတ်ဆက် sticker တန်းပို့နိုင်တယ်</div>
-          </div>
-        </div>
-        <button id="btnSendGreeting" class="btn ok sm hidden" type="button">👋 နှုတ်ဆက် Sticker ပို့</button>
-      </div>
-
-      <div id="messages" class="messages"></div>
-
-      <div id="stickerBar" class="sticker-bar hidden">
-        <span class="muted">Auto Sticker:</span>
-        <button class="sticker-chip selected" data-sticker="👋" type="button">👋 Hi</button>
-        <button class="sticker-chip" data-sticker="🤗" type="button">🤗 Hug</button>
-        <button class="sticker-chip" data-sticker="☕" type="button">☕ Coffee</button>
-        <button class="sticker-chip" data-sticker="✨" type="button">✨ Hey</button>
-        <button id="btnQuickSticker" class="btn sm" type="button">Send Sticker</button>
-      </div>
-
-      <div class="composer">
-        <button id="btnMic" class="btn ghost sm" type="button" title="Voice">🎤</button>
-        <input id="msgInput" placeholder="စာရိုက်ပါ..." />
-        <button id="btnSend" class="btn sm" type="button">Send</button>
-      </div>
-    </main>
+    </section>
   </div>
 
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
-      getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword,
-      signOut, onAuthStateChanged
-    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+      getAuth, onAuthStateChanged, signInWithEmailAndPassword,
+      createUserWithEmailAndPassword, signOut
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import {
-      getFirestore, collection, doc, setDoc, getDoc, getDocs, addDoc, updateDoc,
-      query, where, onSnapshot, serverTimestamp
-    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+      getFirestore, collection, doc, getDoc, getDocs, setDoc, addDoc,
+      query, where, orderBy, onSnapshot, serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
-      apiKey: "AIzaSyBMK_CveuALGUY-dZlc3Cx4AAKIHSeZbD0",
+      apiKey: "YOUR_API_KEY",
       authDomain: "kone-92aa4.firebaseapp.com",
-      databaseURL: "https://kone-92aa4-default-rtdb.asia-southeast1.firebasedatabase.app",
       projectId: "kone-92aa4",
-      storageBucket: "kone-92aa4.firebasestorage.app",
-      messagingSenderId: "296757119198",
-      appId: "1:296757119198:web:366e29fd3e7711d5b9da4f",
-      measurementId: "G-QYY9DHF4W4"
+      storageBucket: "kone-92aa4.appspot.com",
+      messagingSenderId: "YOUR_SENDER_ID",
+      appId: "YOUR_APP_ID"
     };
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getFirestore(app);
 
+    let currentUser = null;
+    let activeChatId = null;
+    let unsubFriends = null;
+    let unsubChats = null;
+    let unsubMessages = null;
+    const profileCache = new Map();
+
     const $ = (id) => document.getElementById(id);
-    const toast = (msg) => {
-      const el = $("toast");
-      el.textContent = msg;
-      el.classList.remove("hidden");
-      clearTimeout(toast._t);
-      toast._t = setTimeout(() => el.classList.add("hidden"), 4200);
-    };
+    const pairId = (a, b) => [a, b].sort().join("_");
 
-    let me = null, myProfile = null;
-    let mode = "login", sideTab = "chats";
-    let friends = [], incomingReqs = [], chats = [];
-    let activeChat = null, unsubMsgs = null;
-    let selectedSticker = "👋";
-    let knownReqIds = new Set(), firstReqLoad = true;
-    let recorder = null, audioChunks = [];
+    function setTab(name) {
+      const isFriends = name === "friends";
+      $("tabFriends").classList.toggle("active", isFriends);
+      $("tabChats").classList.toggle("active", !isFriends);
+      $("panelFriends").classList.toggle("active", isFriends);
+      $("panelChats").classList.toggle("active", !isFriends);
+    }
 
-    $("tabLogin").onclick = () => { mode = "login"; $("tabLogin").classList.add("active"); $("tabSignup").classList.remove("active"); $("authUsername").classList.add("hidden"); $("authSubmit").textContent = "Sign In"; };
-    $("tabSignup").onclick = () => { mode = "signup"; $("tabSignup").classList.add("active"); $("tabLogin").classList.remove("active"); $("authUsername").classList.remove("hidden"); $("authSubmit").textContent = "Sign Up"; };
+    $("tabFriends").onclick = () => setTab("friends");
+    $("tabChats").onclick = () => setTab("chats");
 
-    $("authSubmit").onclick = async () => {
-      $("authErr").textContent = "";
-      const email = $("authEmail").value.trim().toLowerCase();
-      const pass = $("authPass").value;
+    async function getUserLabel(uid) {
+      if (!uid) return "Unknown";
+      if (profileCache.has(uid)) return profileCache.get(uid);
       try {
-        if (mode === "signup") {
-          const handle = ($("authUsername").value.trim().replace(/^@/, "") || email.split("@")[0]).toLowerCase();
-          const cred = await createUserWithEmailAndPassword(auth, email, pass);
-          await setDoc(doc(db, "users", cred.user.uid), {
-            uid: cred.user.uid, email, username: handle, name: handle, createdAt: serverTimestamp()
-          });
-        } else {
-          await signInWithEmailAndPassword(auth, email, pass);
-        }
-      } catch (e) {
-        $("authErr").textContent = e.message;
+        const snap = await getDoc(doc(db, "users", uid));
+        const data = snap.exists() ? snap.data() : {};
+        const label = data.username || data.displayName || data.email || uid;
+        profileCache.set(uid, label);
+        return label;
+      } catch {
+        return uid;
       }
-    };
-    $("btnLogout").onclick = () => signOut(auth);
+    }
 
-    document.querySelectorAll(".sticker-chip").forEach((chip) => {
-      chip.onclick = () => {
-        selectedSticker = chip.dataset.sticker;
-        document.querySelectorAll(".sticker-chip").forEach((c) => c.classList.toggle("selected", c === chip));
-      };
-    });
-
-    onAuthStateChanged(auth, async (user) => {
-      if (!user) {
-        me = null; myProfile = null;
-        $("appView").classList.add("hidden");
-        $("authView").classList.remove("hidden");
-        return;
-      }
-      me = user;
+    async function ensureUserDoc(user) {
       const ref = doc(db, "users", user.uid);
       const snap = await getDoc(ref);
+      const baseName = (user.email || user.uid).split("@")[0];
       if (!snap.exists()) {
-        const handle = (user.email || "user").split("@")[0].toLowerCase();
-        myProfile = { uid: user.uid, email: user.email || "", username: handle, name: handle };
-        await setDoc(ref, { ...myProfile, createdAt: serverTimestamp() });
-      } else {
-        myProfile = snap.data();
+        await setDoc(ref, {
+          uid: user.uid,
+          email: user.email || "",
+          username: baseName,
+          updatedAt: serverTimestamp()
+        }, { merge: true });
       }
-      $("myAvatar").textContent = (myProfile.username || "K")[0].toUpperCase();
-      $("myName").textContent = myProfile.name || myProfile.username;
-      $("myHandle").textContent = "@" + myProfile.username;
-
-      $("authView").classList.add("hidden");
-      $("appView").classList.remove("hidden");
-      subscribeAll();
-    });
-
-    function subscribeAll() {
-      const qReq = query(collection(db, "friendRequests"), where("toUid", "==", me.uid), where("status", "==", "pending"));
-      onSnapshot(qReq, (snap) => {
-        incomingReqs = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-        const badge = $("reqBadge");
-        badge.textContent = String(incomingReqs.length);
-        badge.classList.toggle("hidden", incomingReqs.length === 0);
-
-        if (!firstReqLoad) {
-          snap.docChanges().forEach((ch) => {
-            if (ch.type === "added" && !knownReqIds.has(ch.doc.id)) {
-              const data = ch.doc.data();
-              toast(`🔔 Friend request: @${data.fromUsername || data.fromEmail}`);
-              if (Notification && Notification.permission === "granted") {
-                new Notification("Kone Friend Request", { body: `@${data.fromUsername || data.fromEmail} sent a request` });
-              }
-            }
-          });
-        }
-        knownReqIds = new Set(incomingReqs.map((r) => r.id));
-        firstReqLoad = false;
-        if (sideTab === "requests") renderSideList();
-      });
-
-      if (Notification && Notification.permission === "default") {
-        Notification.requestPermission().catch(() => {});
-      }
-
-      const qFr = query(collection(db, "friends"), where("users", "array-contains", me.uid));
-      onSnapshot(qFr, (snap) => {
-        friends = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-        if (sideTab === "friends") renderSideList();
-      });
-
-      const qCh = query(collection(db, "chats"), where("members", "array-contains", me.uid));
-      onSnapshot(qCh, (snap) => {
-        chats = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-        if (sideTab === "chats") renderSideList();
-      });
     }
 
-    $("btnAddFriend").onclick = async () => {
-      const val = $("addInput").value.trim().toLowerCase().replace(/^@/, "");
-      if (!val) return;
-      const q = val.includes("@")
-        ? query(collection(db, "users"), where("email", "==", val))
-        : query(collection(db, "users"), where("username", "==", val));
+    async function resolveFriendUid(input) {
+      const clean = input.trim();
+      if (!clean) return null;
+      const byId = await getDoc(doc(db, "users", clean));
+      if (byId.exists()) return clean;
+      const q = query(collection(db, "users"), where("username", "==", clean));
       const snap = await getDocs(q);
-      if (snap.empty) return toast("User မတွေ့ပါ");
-      const target = snap.docs[0].data();
-      if (target.uid === me.uid) return toast("ကိုယ့်ကိုယ်ကို Add လို့မရပါ");
+      if (!snap.empty) return snap.docs[0].id;
+      return clean;
+    }
 
-      await addDoc(collection(db, "friendRequests"), {
-        fromUid: me.uid, fromUsername: myProfile.username, fromEmail: myProfile.email,
-        toUid: target.uid, toUsername: target.username, status: "pending", createdAt: serverTimestamp()
-      });
-      $("addInput").value = "";
-      toast(`Request ပို့ပြီးပါပြီ (@${target.username})`);
-    };
+    async function openChatWith(otherUid) {
+      if (!currentUser || !otherUid || otherUid === currentUser.uid) return;
+      const id = pairId(currentUser.uid, otherUid);
+      const users = [currentUser.uid, otherUid];
 
-    async function acceptRequest(req) {
-      await updateDoc(doc(db, "friendRequests", req.id), { status: "accepted" });
-      const pairId = [me.uid, req.fromUid].sort().join("_");
-      await setDoc(doc(db, "friends", pairId), {
-        users: [me.uid, req.fromUid],
-        profiles: {
-          [me.uid]: { uid: me.uid, username: myProfile.username },
-          [req.fromUid]: { uid: req.fromUid, username: req.fromUsername || req.fromEmail }
-        },
+      await setDoc(doc(db, "friends", id), { users, updatedAt: serverTimestamp() }, { merge: true });
+      await setDoc(doc(db, "chats", id), { users, updatedAt: serverTimestamp() }, { merge: true });
+
+      activeChatId = id;
+      setTab("chats");
+      $("chatRoom").style.display = "block";
+      $("chatTitle").textContent = await getUserLabel(otherUid);
+
+      if (unsubMessages) unsubMessages();
+      const q = query(collection(db, "chats", id, "messages"), orderBy("createdAt", "asc"));
+      unsubMessages = onSnapshot(q, (snap) => {
+        const box = $("messagesBox");
+        box.innerHTML = "";
+        snap.forEach((d) => {
+          const m = d.data();
+          const div = document.createElement("div");
+          div.className = "msg" + (m.senderId === currentUser.uid ? " me" : "");
+          div.textContent = m.text || "";
+          box.appendChild(div);
+        });
+        box.scrollTop = box.scrollHeight;
+      }, () => {});
+    }
+
+    async function sendMessage(text) {
+      if (!currentUser || !activeChatId || !text.trim()) return;
+      const clean = text.trim();
+      await addDoc(collection(db, "chats", activeChatId, "messages"), {
+        senderId: currentUser.uid,
+        text: clean,
         createdAt: serverTimestamp()
-      }, { merge: true });
-
-      const chatId = "dm_" + pairId;
-      await setDoc(doc(db, "chats", chatId), {
-        type: "dm", members: [me.uid, req.fromUid],
-        names: { [me.uid]: myProfile.username, [req.fromUid]: req.fromUsername || req.fromEmail },
+      });
+      await setDoc(doc(db, "chats", activeChatId), {
+        lastMessage: clean,
         updatedAt: serverTimestamp()
       }, { merge: true });
-
-      toast(`@${req.fromUsername} နဲ့ Friend ဖြစ်သွားပါပြီ`);
-      sideTab = "friends";
-      syncTabs();
-    }
-
-    function syncTabs() {
-      $("tabChats").classList.toggle("active", sideTab === "chats");
-      $("tabFriends").classList.toggle("active", sideTab === "friends");
-      $("tabRequests").classList.toggle("active", sideTab === "requests");
-      renderSideList();
-    }
-    $("tabChats").onclick = () => { sideTab = "chats"; syncTabs(); };
-    $("tabFriends").onclick = () => { sideTab = "friends"; syncTabs(); };
-    $("tabRequests").onclick = () => { sideTab = "requests"; syncTabs(); };
-
-    function renderSideList() {
-      const box = $("sideList");
-      box.innerHTML = "";
-
-      if (sideTab === "requests") {
-        if (!incomingReqs.length) return (box.innerHTML = `<div class="muted" style="padding:12px;">Request မရှိသေးပါ</div>`);
-        incomingReqs.forEach((r) => {
-          const el = document.createElement("div");
-          el.className = "row-card";
-          el.innerHTML = `<div><div style="font-weight:600;">@${r.fromUsername || r.fromEmail}</div><div class="muted">Friend request</div></div>`;
-          const act = document.createElement("div");
-          act.style.display = "flex"; act.style.gap = "6px";
-          const ok = document.createElement("button"); ok.className = "btn ok sm"; ok.textContent = "Accept";
-          ok.onclick = () => acceptRequest(r);
-          const no = document.createElement("button"); no.className = "btn danger sm"; no.textContent = "Decline";
-          no.onclick = () => updateDoc(doc(db, "friendRequests", r.id), { status: "declined" });
-          act.append(ok, no); el.append(act); box.append(el);
-        });
-        return;
-      }
-
-      if (sideTab === "friends") {
-        if (!friends.length) return (box.innerHTML = `<div class="muted" style="padding:12px;">Friend မရှိသေးပါ</div>`);
-        friends.forEach((f) => {
-          const otherUid = f.users.find((u) => u !== me.uid);
-          const otherName = (f.profiles && f.profiles[otherUid]?.username) || otherUid;
-          const el = document.createElement("div");
-          el.className = "row-card";
-          el.innerHTML = `<div><div style="font-weight:600;">@${otherName}</div><div class="muted">နှိပ်ရင် နှုတ်ဆက် sticker ရွေးပြီးသား</div></div>`;
-          el.onclick = () => openFriendChat(otherUid, otherName);
-          box.append(el);
-        });
-        return;
-      }
-
-      if (!chats.length) return (box.innerHTML = `<div class="muted" style="padding:12px;">Chat မရှိသေးပါ</div>`);
-      chats.forEach((c) => {
-        const otherUid = (c.members || []).find((u) => u !== me.uid);
-        const title = (c.names && c.names[otherUid]) || "Direct Chat";
-        const el = document.createElement("div");
-        el.className = "row-card" + (activeChat?.id === c.id ? " active" : "");
-        el.innerHTML = `<div><div style="font-weight:600;">${title}</div><div class="muted">${c.lastText || "Open chat"}</div></div>`;
-        el.onclick = () => openChat({ id: c.id, title, otherUid });
-        box.append(el);
-      });
-    }
-
-    async function openFriendChat(otherUid, otherName) {
-      const pairId = [me.uid, otherUid].sort().join("_");
-      const chatId = "dm_" + pairId;
-      await setDoc(doc(db, "chats", chatId), {
-        type: "dm", members: [me.uid, otherUid],
-        names: { [me.uid]: myProfile.username, [otherUid]: otherName },
-        updatedAt: serverTimestamp()
-      }, { merge: true });
-      openChat({ id: chatId, title: otherName, otherUid });
-    }
-
-    function openChat(chat) {
-      activeChat = chat;
-      $("chatTitle").textContent = chat.title;
-      $("chatSub").textContent = "Greeting sticker auto-selected: " + selectedSticker;
-      $("stickerBar").classList.remove("hidden");
-      $("btnSendGreeting").classList.remove("hidden");
-      $("sidebar").classList.add("hide-mobile");
-      $("chatPane").classList.remove("hide-mobile");
-
-      if (unsubMsgs) unsubMsgs();
-      const q = query(collection(db, "chats", chat.id, "messages"));
-      unsubMsgs = onSnapshot(q, (snap) => {
-        const items = snap.docs.map((d) => ({ id: d.id, ...d.data() }))
-          .sort((a, b) => (a.createdAt?.seconds || 0) - (b.createdAt?.seconds || 0));
-        renderMessages(items);
-      });
-    }
-
-    $("btnBack").onclick = () => {
-      $("sidebar").classList.remove("hide-mobile");
-      $("chatPane").classList.add("hide-mobile");
-    };
-
-    async function sendSticker(sticker = selectedSticker) {
-      if (!activeChat) return;
-      await addDoc(collection(db, "chats", activeChat.id, "messages"), {
-        senderUid: me.uid, senderName: myProfile.username,
-        type: "sticker", sticker, createdAt: serverTimestamp()
-      });
-      await updateDoc(doc(db, "chats", activeChat.id), { lastText: `${sticker} Greeting`, updatedAt: serverTimestamp() });
-    }
-    $("btnSendGreeting").onclick = () => sendSticker(selectedSticker);
-    $("btnQuickSticker").onclick = () => sendSticker(selectedSticker);
-
-    $("btnSend").onclick = async () => {
-      const text = $("msgInput").value.trim();
-      if (!text || !activeChat) return;
       $("msgInput").value = "";
-      await addDoc(collection(db, "chats", activeChat.id, "messages"), {
-        senderUid: me.uid, senderName: myProfile.username,
-        type: "text", text, createdAt: serverTimestamp()
-      });
-      await updateDoc(doc(db, "chats", activeChat.id), { lastText: text, updatedAt: serverTimestamp() });
+    }
+
+    $("sendBtn").onclick = () => sendMessage($("msgInput").value);
+    $("hiBtn").onclick = () => sendMessage("👋 Hi");
+    $("msgInput").onkeydown = (e) => { if (e.key === "Enter") sendMessage($("msgInput").value); };
+
+    $("addFriendBtn").onclick = async () => {
+      if (!currentUser) return;
+      const otherUid = await resolveFriendUid($("friendUidInput").value);
+      if (!otherUid || otherUid === currentUser.uid) return;
+      await openChatWith(otherUid);
+      $("friendUidInput").value = "";
     };
 
-    $("btnMic").onclick = async () => {
-      if (!activeChat) return toast("Chat အရင်ရွေးပါ");
-      if (!recorder) {
-        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        const mime = MediaRecorder.isTypeSupported("audio/mp4") ? "audio/mp4" : "audio/webm";
-        recorder = new MediaRecorder(stream, { mimeType: mime });
-        audioChunks = [];
-        recorder.ondataavailable = (e) => e.data.size && audioChunks.push(e.data);
-        recorder.onstop = async () => {
-          const blob = new Blob(audioChunks, { type: mime });
-          if (blob.size > 650000) return toast("Voice note ရှည်လွန်းပါတယ် (Firestore limit)");
-          const reader = new FileReader();
-          reader.onloadend = async () => {
-            await addDoc(collection(db, "chats", activeChat.id, "messages"), {
-              senderUid: me.uid, senderName: myProfile.username,
-              type: "audio", audioData: reader.result, createdAt: serverTimestamp()
-            });
-            await updateDoc(doc(db, "chats", activeChat.id), { lastText: "🎤 Voice note", updatedAt: serverTimestamp() });
-          };
-          reader.readAsDataURL(blob);
-          stream.getTracks().forEach((t) => t.stop());
-        };
-        recorder.start();
-        $("btnMic").textContent = "⏹";
-      } else {
-        recorder.stop();
-        recorder = null;
-        $("btnMic").textContent = "🎤";
+    function startListeners(uid) {
+      if (unsubFriends) unsubFriends();
+      if (unsubChats) unsubChats();
+
+      const qFriends = query(collection(db, "friends"), where("users", "array-contains", uid));
+      unsubFriends = onSnapshot(qFriends, async (snap) => {
+        const box = $("friendsList");
+        box.innerHTML = "";
+        const items = [];
+        for (const d of snap.docs) {
+          const users = Array.isArray(d.data().users) ? d.data().users : [];
+          const otherUid = users.find((u) => u !== uid) || users[0];
+          if (otherUid) items.push(otherUid);
+        }
+        const unique = [...new Set(items)];
+        if (!unique.length) {
+          box.innerHTML = `<div class="muted">No friends yet.</div>`;
+          return;
+        }
+        for (const otherUid of unique) {
+          const label = await getUserLabel(otherUid);
+          const card = document.createElement("div");
+          card.className = "card";
+          card.innerHTML = `<div><div><b>${label}</b></div><div class="muted">${otherUid}</div></div>`;
+          const btn = document.createElement("button");
+          btn.className = "btn";
+          btn.textContent = "Chat";
+          btn.onclick = () => openChatWith(otherUid);
+          card.appendChild(btn);
+          box.appendChild(card);
+        }
+      }, () => {});
+
+      const qChats = query(collection(db, "chats"), where("users", "array-contains", uid));
+      unsubChats = onSnapshot(qChats, async (snap) => {
+        const box = $("chatsList");
+        box.innerHTML = "";
+        if (snap.empty) {
+          box.innerHTML = `<div class="muted">No chats yet.</div>`;
+          return;
+        }
+        for (const d of snap.docs) {
+          const data = d.data();
+          const users = Array.isArray(data.users) ? data.users : [];
+          const otherUid = users.find((u) => u !== uid) || users[0] || d.id;
+          const label = await getUserLabel(otherUid);
+          const card = document.createElement("div");
+          card.className = "card";
+          card.innerHTML = `<div><div><b>${label}</b></div><div class="muted">${data.lastMessage || "Tap to open"}</div></div>`;
+          const btn = document.createElement("button");
+          btn.className = "btn";
+          btn.textContent = "Open";
+          btn.onclick = () => openChatWith(otherUid);
+          card.appendChild(btn);
+          box.appendChild(card);
+        }
+      }, () => {});
+    }
+
+    $("loginBtn").onclick = async () => {
+      try {
+        await signInWithEmailAndPassword(auth, $("emailInput").value.trim(), $("passwordInput").value);
+      } catch (e) {
+        $("statusText").textContent = e.message;
       }
     };
 
-    function renderMessages(items) {
-      const box = $("messages");
-      box.innerHTML = "";
-      items.forEach((m) => {
-        const mine = m.senderUid === me.uid;
-        const div = document.createElement("div");
-        div.className = "msg" + (mine ? " mine" : "");
-        div.innerHTML = `<div class="msg-meta"><span>@${m.senderName || "user"}</span>${mine ? "<span>✓✓</span>" : ""}</div>`;
+    $("registerBtn").onclick = async () => {
+      try {
+        await createUserWithEmailAndPassword(auth, $("emailInput").value.trim(), $("passwordInput").value);
+      } catch (e) {
+        $("statusText").textContent = e.message;
+      }
+    };
 
-        if (m.type === "sticker") {
-          div.innerHTML += `<div class="sticker-bubble">${m.sticker || "👋"}</div>`;
-        } else if (m.type === "audio" && m.audioData) {
-          const player = document.createElement("div");
-          player.className = "v-player";
-          const audio = new Audio(m.audioData);
-          const btn = document.createElement("button"); btn.className = "v-btn"; btn.textContent = "▶";
-          const bar = document.createElement("div"); bar.className = "v-bar";
-          const fill = document.createElement("div"); fill.className = "v-fill"; bar.append(fill);
-          const tm = document.createElement("span"); tm.className = "v-time"; tm.textContent = "0:00";
+    $("logoutBtn").onclick = () => signOut(auth);
 
-          btn.onclick = () => {
-            if (audio.paused) { audio.play().catch(() => toast("Audio play error")); btn.textContent = "❚❚"; }
-            else { audio.pause(); btn.textContent = "▶"; }
-          };
-          audio.ontimeupdate = () => {
-            if (audio.duration) fill.style.width = (audio.currentTime / audio.duration) * 100 + "%";
-            const s = Math.floor(audio.currentTime || 0);
-            tm.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
-          };
-          audio.onended = () => { btn.textContent = "▶"; fill.style.width = "0%"; };
-          player.append(btn, bar, tm);
-          div.append(player);
-        } else {
-          const t = document.createElement("div");
-          t.textContent = m.text || "";
-          div.append(t);
-        }
-        box.append(div);
-      });
-      box.scrollTop = box.scrollHeight;
-    }
+    onAuthStateChanged(auth, async (user) => {
+      currentUser = user;
+      if (!user) {
+        if (unsubFriends) unsubFriends();
+        if (unsubChats) unsubChats();
+        if (unsubMessages) unsubMessages();
+        $("mainApp").style.display = "none";
+        $("authScreen").style.display = "block";
+        return;
+      }
+      $("authScreen").style.display = "none";
+      $("mainApp").style.display = "flex";
+      $("meLabel").textContent = user.email || "Signed in";
+      $("meUid").textContent = user.uid;
+      await ensureUserDoc(user);
+      startListeners(user.uid);
+    });
   </script>
 </body>
 </html>
