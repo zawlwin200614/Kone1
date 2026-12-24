@@ -16,7 +16,6 @@
       --blue-1: #2481cc;
       --blue-2: #1865b8;
       --ok: #22c55e;
-      --warn: #f59e0b;
       --danger: #ef4444;
     }
     * { box-sizing: border-box; }
@@ -33,21 +32,10 @@
     }
     .hidden { display: none !important; }
 
-    /* Auth */
-    .auth-wrap {
-      min-height: 100dvh;
-      display: grid;
-      place-items: center;
-      padding: 20px;
-    }
+    .auth-wrap { min-height: 100dvh; display: grid; place-items: center; padding: 20px; }
     .auth-card {
-      width: 100%;
-      max-width: 390px;
-      background: var(--panel);
-      backdrop-filter: blur(18px);
-      border: 1px solid var(--border);
-      border-radius: 22px;
-      padding: 24px;
+      width: 100%; max-width: 390px; background: var(--panel); backdrop-filter: blur(18px);
+      border: 1px solid var(--border); border-radius: 22px; padding: 24px;
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
     }
     .auth-tabs { display: flex; gap: 8px; margin-bottom: 16px; }
@@ -56,8 +44,10 @@
       background: transparent; color: var(--muted); cursor: pointer; font-weight: 600;
     }
     .auth-tabs button.active { background: var(--blue-1); color: #fff; border-color: transparent; }
-    .field { width: 100%; padding: 11px 13px; border-radius: 12px; border: 1px solid var(--border);
-      background: rgba(0, 0, 0, 0.25); color: var(--text); margin-bottom: 10px; outline: none; }
+    .field {
+      width: 100%; padding: 11px 13px; border-radius: 12px; border: 1px solid var(--border);
+      background: rgba(0, 0, 0, 0.25); color: var(--text); margin-bottom: 10px; outline: none;
+    }
     .btn {
       padding: 10px 14px; border-radius: 12px; border: 0; cursor: pointer;
       font-weight: 600; color: #fff; background: linear-gradient(135deg, var(--blue-1), var(--blue-2));
@@ -67,46 +57,26 @@
     .btn.danger { background: var(--danger); }
     .btn.sm { padding: 6px 10px; font-size: 12px; border-radius: 9px; }
 
-    /* App Layout */
     .app {
-      height: 100dvh;
-      max-width: 1240px;
-      margin: 0 auto;
-      display: grid;
-      grid-template-columns: 340px 1fr;
-      background: var(--panel);
-      backdrop-filter: blur(18px);
-      border-left: 1px solid var(--border);
-      border-right: 1px solid var(--border);
+      height: 100dvh; max-width: 1240px; margin: 0 auto; display: grid;
+      grid-template-columns: 340px 1fr; background: var(--panel); backdrop-filter: blur(18px);
+      border-left: 1px solid var(--border); border-right: 1px solid var(--border);
     }
-    .sidebar {
-      border-right: 1px solid var(--border);
-      display: flex; flex-direction: column; min-height: 0;
-    }
-    .side-top {
-      padding: 14px; border-bottom: 1px solid var(--border);
-      display: flex; align-items: center; gap: 10px;
-    }
+    .sidebar { border-right: 1px solid var(--border); display: flex; flex-direction: column; min-height: 0; }
+    .side-top { padding: 14px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 10px; }
     .avatar {
-      width: 40px; height: 40px; border-radius: 50%;
-      display: grid; place-items: center; font-weight: 700;
-      background: linear-gradient(135deg, #38bdf8, #1d4ed8); color: #fff; flex: none;
+      width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center;
+      font-weight: 700; background: linear-gradient(135deg, #38bdf8, #1d4ed8); color: #fff; flex: none;
     }
-    .side-add {
-      padding: 10px 14px; border-bottom: 1px solid var(--border);
-      display: flex; gap: 8px;
-    }
+    .side-add { padding: 10px 14px; border-bottom: 1px solid var(--border); display: flex; gap: 8px; }
     .side-add input {
       flex: 1; padding: 9px 12px; border-radius: 11px; border: 1px solid var(--border);
       background: rgba(0, 0, 0, 0.25); color: var(--text); outline: none;
     }
-    .sub-tabs {
-      display: flex; gap: 6px; padding: 10px 14px 6px;
-    }
+    .sub-tabs { display: flex; gap: 6px; padding: 10px 14px 6px; }
     .sub-tabs button {
       flex: 1; padding: 7px 8px; border-radius: 10px; border: 1px solid var(--border);
       background: transparent; color: var(--muted); font-size: 12px; font-weight: 600; cursor: pointer;
-      position: relative;
     }
     .sub-tabs button.active { background: rgba(36, 129, 204, 0.25); color: #fff; border-color: rgba(56, 189, 248, 0.5); }
     .badge {
@@ -124,16 +94,12 @@
     .row-card.active { background: rgba(36, 129, 204, 0.22); border-color: rgba(56, 189, 248, 0.45); }
     .muted { color: var(--muted); font-size: 12px; }
 
-    /* Chat */
     .chat { display: flex; flex-direction: column; min-height: 0; }
     .chat-head {
       padding: 12px 16px; border-bottom: 1px solid var(--border);
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
     }
-    .messages {
-      flex: 1; overflow-y: auto; padding: 16px;
-      display: flex; flex-direction: column; gap: 10px;
-    }
+    .messages { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
     .msg {
       max-width: 72%; padding: 10px 13px; border-radius: 18px;
       background: var(--panel-soft); border: 1px solid var(--border); align-self: flex-start;
@@ -146,7 +112,6 @@
     .msg-meta { font-size: 11px; opacity: 0.85; margin-bottom: 4px; display: flex; gap: 6px; align-items: center; }
     .sticker-bubble { font-size: 46px; line-height: 1.1; padding: 2px 4px; }
 
-    /* Custom Voice Player */
     .v-player {
       display: flex; align-items: center; gap: 8px; min-width: 195px;
       padding: 6px 8px; border-radius: 12px; background: rgba(0, 0, 0, 0.24);
@@ -159,30 +124,22 @@
     .v-fill { height: 100%; width: 0%; background: #fff; }
     .v-time { font-size: 11px; font-variant-numeric: tabular-nums; }
 
-    /* Auto Sticker Strip */
     .sticker-bar {
       padding: 8px 14px; border-top: 1px solid var(--border);
-      display: flex; align-items: center; gap: 8px; background: rgba(0, 0, 0, 0.16);
-      flex-wrap: wrap;
+      display: flex; align-items: center; gap: 8px; background: rgba(0, 0, 0, 0.16); flex-wrap: wrap;
     }
     .sticker-chip {
       padding: 5px 10px; border-radius: 999px; border: 1px solid var(--border);
       background: var(--panel-soft); color: var(--text); cursor: pointer; font-size: 13px;
     }
-    .sticker-chip.selected {
-      border-color: #38bdf8; background: rgba(56, 189, 248, 0.25); font-weight: 600;
-    }
+    .sticker-chip.selected { border-color: #38bdf8; background: rgba(56, 189, 248, 0.25); font-weight: 600; }
 
-    .composer {
-      padding: 12px 14px; border-top: 1px solid var(--border);
-      display: flex; gap: 8px; align-items: center;
-    }
+    .composer { padding: 12px 14px; border-top: 1px solid var(--border); display: flex; gap: 8px; align-items: center; }
     .composer input {
       flex: 1; padding: 11px 14px; border-radius: 999px; border: 1px solid var(--border);
       background: rgba(0, 0, 0, 0.25); color: var(--text); outline: none;
     }
 
-    /* Toast */
     .toast {
       position: fixed; top: 16px; right: 16px; z-index: 9999;
       background: #0b172c; border: 1px solid rgba(56, 189, 248, 0.6);
@@ -192,15 +149,13 @@
 
     @media (max-width: 820px) {
       .app { grid-template-columns: 1fr; }
-      .sidebar.hide-mobile { display: none; }
-      .chat.hide-mobile { display: none; }
+      .sidebar.hide-mobile, .chat.hide-mobile { display: none; }
     }
   </style>
 </head>
 <body>
   <div id="toast" class="toast hidden"></div>
 
-  <!-- Auth -->
   <div id="authView" class="auth-wrap">
     <div class="auth-card">
       <h2 style="margin:0 0 6px;">Kone</h2>
@@ -217,7 +172,6 @@
     </div>
   </div>
 
-  <!-- Main App -->
   <div id="appView" class="app hidden">
     <aside id="sidebar" class="sidebar">
       <div class="side-top">
@@ -286,16 +240,17 @@
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     const firebaseConfig = {
-      apiKey: "AIzaSyD-PLACEHOLDER-OR-YOUR-KEY",
+      apiKey: "AIzaSyBMK_CveuALGUY-dZlc3Cx4AAKIHSeZbD0",
       authDomain: "kone-92aa4.firebaseapp.com",
+      databaseURL: "https://kone-92aa4-default-rtdb.asia-southeast1.firebasedatabase.app",
       projectId: "kone-92aa4",
       storageBucket: "kone-92aa4.firebasestorage.app",
-      messagingSenderId: "0",
-      appId: "1:0:web:0"
+      messagingSenderId: "296757119198",
+      appId: "1:296757119198:web:366e29fd3e7711d5b9da4f",
+      measurementId: "G-QYY9DHF4W4"
     };
 
-    // Keep existing Firebase config if user already has inline config in Kone1
-    const app = initializeApp(window.__KONE_FIREBASE__ || firebaseConfig);
+    const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getFirestore(app);
 
@@ -316,7 +271,6 @@
     let knownReqIds = new Set(), firstReqLoad = true;
     let recorder = null, audioChunks = [];
 
-    // Auth UI
     $("tabLogin").onclick = () => { mode = "login"; $("tabLogin").classList.add("active"); $("tabSignup").classList.remove("active"); $("authUsername").classList.add("hidden"); $("authSubmit").textContent = "Sign In"; };
     $("tabSignup").onclick = () => { mode = "signup"; $("tabSignup").classList.add("active"); $("tabLogin").classList.remove("active"); $("authUsername").classList.remove("hidden"); $("authSubmit").textContent = "Sign Up"; };
 
@@ -340,7 +294,6 @@
     };
     $("btnLogout").onclick = () => signOut(auth);
 
-    // Sticker selection
     document.querySelectorAll(".sticker-chip").forEach((chip) => {
       chip.onclick = () => {
         selectedSticker = chip.dataset.sticker;
@@ -375,7 +328,6 @@
     });
 
     function subscribeAll() {
-      // Incoming friend requests + Notification toast
       const qReq = query(collection(db, "friendRequests"), where("toUid", "==", me.uid), where("status", "==", "pending"));
       onSnapshot(qReq, (snap) => {
         incomingReqs = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
@@ -403,14 +355,12 @@
         Notification.requestPermission().catch(() => {});
       }
 
-      // Friends
       const qFr = query(collection(db, "friends"), where("users", "array-contains", me.uid));
       onSnapshot(qFr, (snap) => {
         friends = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
         if (sideTab === "friends") renderSideList();
       });
 
-      // Chats
       const qCh = query(collection(db, "chats"), where("members", "array-contains", me.uid));
       onSnapshot(qCh, (snap) => {
         chats = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
@@ -418,7 +368,6 @@
       });
     }
 
-    // Add Friend Request
     $("btnAddFriend").onclick = async () => {
       const val = $("addInput").value.trim().toLowerCase().replace(/^@/, "");
       if (!val) return;
@@ -431,19 +380,13 @@
       if (target.uid === me.uid) return toast("ကိုယ့်ကိုယ်ကို Add လို့မရပါ");
 
       await addDoc(collection(db, "friendRequests"), {
-        fromUid: me.uid,
-        fromUsername: myProfile.username,
-        fromEmail: myProfile.email,
-        toUid: target.uid,
-        toUsername: target.username,
-        status: "pending",
-        createdAt: serverTimestamp()
+        fromUid: me.uid, fromUsername: myProfile.username, fromEmail: myProfile.email,
+        toUid: target.uid, toUsername: target.username, status: "pending", createdAt: serverTimestamp()
       });
       $("addInput").value = "";
       toast(`Request ပို့ပြီးပါပြီ (@${target.username})`);
     };
 
-    // Accept Friend Request -> creates friend doc + DM chat + auto greeting sticker ready
     async function acceptRequest(req) {
       await updateDoc(doc(db, "friendRequests", req.id), { status: "accepted" });
       const pairId = [me.uid, req.fromUid].sort().join("_");
@@ -458,13 +401,8 @@
 
       const chatId = "dm_" + pairId;
       await setDoc(doc(db, "chats", chatId), {
-        type: "dm",
-        members: [me.uid, req.fromUid],
-        names: {
-          [me.uid]: myProfile.username,
-          [req.fromUid]: req.fromUsername || req.fromEmail
-        },
-        autoGreetPendingFor: req.fromUid,
+        type: "dm", members: [me.uid, req.fromUid],
+        names: { [me.uid]: myProfile.username, [req.fromUid]: req.fromUsername || req.fromEmail },
         updatedAt: serverTimestamp()
       }, { merge: true });
 
@@ -534,8 +472,7 @@
       const pairId = [me.uid, otherUid].sort().join("_");
       const chatId = "dm_" + pairId;
       await setDoc(doc(db, "chats", chatId), {
-        type: "dm",
-        members: [me.uid, otherUid],
+        type: "dm", members: [me.uid, otherUid],
         names: { [me.uid]: myProfile.username, [otherUid]: otherName },
         updatedAt: serverTimestamp()
       }, { merge: true });
@@ -587,7 +524,6 @@
       await updateDoc(doc(db, "chats", activeChat.id), { lastText: text, updatedAt: serverTimestamp() });
     };
 
-    // Custom Voice Recording (iPhone/PC compatible fallback)
     $("btnMic").onclick = async () => {
       if (!activeChat) return toast("Chat အရင်ရွေးပါ");
       if (!recorder) {
